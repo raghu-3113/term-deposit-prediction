@@ -1,14 +1,16 @@
 # DepositDesk · Term deposit prediction
 
+[**Live Demo**](https://raghu-3113.github.io/term-deposit-prediction/) · [Executed notebook](term_deposit_prediction_model.ipynb) · [Technical walkthrough](INTERVIEW.md)
+
 Estimate how likely a term deposit subscription was **before a campaign call**, explore the historical data behind the estimate and see what happens when a team can only make a limited number of calls.
 
 A Python training pipeline exports an interpretable logistic regression to a static web app. The browser calculates scores locally. No API key, account or model server is required.
 
 ![DepositDesk showing an example pre-call estimate, six editable inputs and the three largest contributions](assets/predictor.png)
 
-[Campaign insights](assets/campaign-insights.png) · [Model report](assets/model-report.png) · [Mobile view](assets/mobile.png) · [Executed notebook](term_deposit_prediction_model.ipynb) · [Technical walkthrough](INTERVIEW.md)
+[Campaign insights](assets/campaign-insights.png) · [Model report](assets/model-report.png) · [Mobile view](assets/mobile.png)
 
-## Run the app
+## Run the app locally
 
 From a terminal with Git and Python installed, run the following commands.
 
@@ -106,7 +108,7 @@ Tests check the source contract, fold separation, reproducibility, threshold sem
 
 ## Deployment and privacy
 
-Deploy **only the contents of `docs/`** to a static HTTPS host with JavaScript and JSON MIME types. Keep the relative paths intact. For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → /docs**. Check the predictor, `#insights` and `#report` under the repository path after publication. The local Python server is for development.
+Deploy **only the contents of `docs/`** to a static HTTPS host with JavaScript and JSON MIME types. Keep the relative paths intact. GitHub Pages serves this project from the `docs/` folder on `main`. To publish a fork, select **Settings → Pages → Deploy from a branch → main → /docs**. Check the predictor, `#insights` and `#report` under the repository path after publication. The local Python server is for development.
 
 Scenario inputs and pins live in the current tab's memory. There is no analytics client, remote font service or scoring endpoint. The browser receives coefficients, rate values and aggregate statistics. It does not need the source CSV. No environment variables or secrets are required for deployment.
 
