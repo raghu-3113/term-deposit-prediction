@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The reference dataset is checksummed before training.
+dataset.csv text eol=lf

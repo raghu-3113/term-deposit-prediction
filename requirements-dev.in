@@ -1,0 +1,8 @@
+-r requirements.in
+matplotlib==3.10.8
+seaborn==0.13.2
+nbconvert==7.18.0
+ipykernel==7.4.0
+pytest==9.2.0
+playwright==1.66.0
+ruff==0.17.7
