@@ -128,8 +128,14 @@ def test_reports_and_thresholds(page):
     expect(page.locator("#segments tr")).to_have_count(3)
     expect(page.locator("#historical")).not_to_contain_text("41,176")
     page.click('nav a[href="#report"]')
+    # The report is pre-rendered while hidden. Wait for the hash change before typing.
+    threshold = page.locator("#threshold")
+    expect(threshold).to_be_visible()
     expect(page.locator("#returns")).to_contain_text("346 of 933")
-    page.locator("#threshold").press("End")
+    threshold.focus()
+    expect(threshold).to_be_focused()
+    threshold.press("End")
+    expect(threshold).to_have_value("100")
     expect(page.locator("#returns")).to_contain_text("0 of 933")
     expect(page.locator("#returns")).not_to_contain_text("NaN")
     with page.expect_download() as info:
