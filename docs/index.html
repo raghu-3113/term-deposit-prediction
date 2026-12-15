@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore pre-call term deposit predictions, historical campaign data and a transparent logistic model."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Term deposit predictor · DepositDesk</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="container mast">
+        <a class="brand" href="#predictor"
+          ><img width="38" height="38" src="mark.svg" alt="" />DepositDesk</a
+        >
+        <nav aria-label="Main">
+          <a href="#predictor"><i data-icon="sliders"></i>Predictor</a>
+          <a href="#insights"
+            ><i data-icon="bars"></i><span>Campaign <span class="compact">insights</span></span></a
+          >
+          <a href="#report"><i data-icon="report"></i>Model report</a>
+        </nav>
+        <div class="utilities">
+          <button
+            class="icon-only"
+            id="theme"
+            aria-label="Switch to dark theme"
+            title="Switch to dark theme"
+          >
+            <i data-icon="moon"></i>
+          </button>
+          <a
+            href="https://github.com/raghu-3113/term-deposit-prediction"
+            class="source"
+            aria-label="View repository on GitHub"
+            ><i data-icon="github"></i><span>GitHub</span><i data-icon="external"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="container">
+      <noscript
+        >This interactive dashboard needs JavaScript. The repository also includes an executed
+        notebook.</noscript
+      >
+      <p id="loading" role="status">Loading model and campaign data…</p>
+      <section id="predictor" hidden>
+        <div class="intro">
+          <div>
+            <h1>Term deposit predictor</h1>
+            <p>Estimate the chance of a subscription before a campaign call.</p>
+          </div>
+          <div class="examples">
+            <button id="examples" class="outline" aria-expanded="false" aria-controls="presets">
+              <i data-icon="layers"></i>Load example<i data-icon="down"></i>
+            </button>
+            <div id="presets" hidden>
+              <button data-preset="0">Returning subscriber</button>
+              <button data-preset="1">First contact</button>
+              <button data-preset="2">Telephone follow-up</button>
+            </div>
+          </div>
+        </div>
+        <div class="layout">
+          <form id="scenario" class="card" autocomplete="off">
+            <div class="card-title">
+              <h2><i data-icon="sliders"></i>Campaign details</h2>
+              <button type="button" class="link" id="reset"><i data-icon="reset"></i>Reset</button>
+            </div>
+            <fieldset>
+              <legend>Contact channel</legend>
+              <div class="channels">
+                <label
+                  ><input type="radio" name="contact" value="cellular" checked /><i
+                    data-icon="mobile"
+                  ></i
+                  >Cellular</label
+                >
+                <label
+                  ><input type="radio" name="contact" value="telephone" /><i data-icon="phone"></i
+                  >Telephone</label
+                >
+              </div>
+            </fieldset>
+            <div class="pair">
+              <label
+                >Contact month
+                <span class="select"
+                  ><select name="month"></select
+                  ><i data-icon="down"></i
+                ></span>
+              </label>
+              <label
+                >Day of week
+                <span class="select"
+                  ><select name="day_of_week"></select
+                  ><i data-icon="down"></i
+                ></span>
+              </label>
+            </div>
+            <div class="pair">
+              <label
+                >Previous outcome
+                <span class="select"
+                  ><select name="poutcome"></select
+                  ><i data-icon="down"></i
+                ></span>
+              </label>
+              <div>
+                <div class="with-tip">
+                  <label for="attempt">Call attempt</label>
+                  <button
+                    type="button"
+                    class="help"
+                    aria-label="About call attempts"
+                    data-tip="Count the planned call. Use 1 for the first attempt in this campaign."
+                  ></button>
+                </div>
+                <div class="stepper">
+                  <button type="button" id="decrease" aria-label="Decrease attempt">
+                    <i data-icon="minus"></i>
+                  </button>
+                  <input
+                    id="attempt"
+                    name="campaign"
+                    type="number"
+                    required
+                    min="1"
+                    max="56"
+                    step="1"
+                    inputmode="numeric"
+                  />
+                  <button type="button" id="increase" aria-label="Increase attempt">
+                    <i data-icon="plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="rate-area">
+              <div class="row">
+                <div class="with-tip">
+                  <label for="rate">3-month Euribor</label>
+                  <button
+                    type="button"
+                    class="help"
+                    aria-label="About Euribor"
+                    data-tip="A reference rate for euro lending between banks. Use a historical scenario value, not the deposit interest rate."
+                  ></button>
+                </div>
+                <div class="rate-input">
+                  <input
+                    id="rate"
+                    type="number"
+                    name="euribor3m"
+                    required
+                    step="0.001"
+                    inputmode="decimal"
+                  />%
+                </div>
+              </div>
+              <input
+                id="rate-slider"
+                type="range"
+                step="0.001"
+                aria-label="Adjust three-month Euribor"
+              />
+              <div class="row limits"><span id="min-rate"></span><span id="max-rate"></span></div>
+            </div>
+            <div class="mobile-score" aria-hidden="true">Subscription probability <strong></strong></div>
+            <p role="alert" id="error" hidden></p>
+            <button type="button" class="primary" id="pin">
+              <i data-icon="pin"></i><span>Pin for comparison</span>
+            </button>
+            <p class="privacy"><i data-icon="lock"></i>Inputs stay in your browser</p>
+          </form>
+          <div class="stack">
+            <article class="result" aria-label="Live prediction">
+              <img class="art" src="engraving.svg" alt="" />
+              <div class="with-tip">
+                <h2>Subscription probability</h2>
+                <button
+                  type="button"
+                  class="help"
+                  aria-label="About the prediction"
+                  data-tip="This historical estimate updates as you edit. Actual outcomes depend on factors the model cannot observe."
+                ></button>
+              </div>
+              <output id="probability" aria-label="Subscription probability" aria-live="polite"></output>
+              <div id="relative"></div>
+              <div class="meter" aria-hidden="true">
+                <div></div>
+                <b></b>
+              </div>
+              <div class="scale"><span>0%</span><span id="reference"></span><span>100%</span></div>
+            </article>
+            <p id="warning" role="status" hidden></p>
+            <article class="card drivers">
+              <div class="card-title">
+                <h2><i data-icon="activity"></i>Score drivers</h2>
+                <button
+                  type="button"
+                  class="link"
+                  id="expand"
+                  aria-expanded="false"
+                  aria-controls="effects"
+                >
+                  <span>Show all</span><i data-icon="down"></i>
+                </button>
+              </div>
+              <div id="effects"></div>
+              <div class="explanation">
+                <span><b class="dot"></b>Raises score</span
+                ><span><b class="dot negative"></b>Lowers score</span>
+                <div class="with-tip">
+                  Log-odds
+                  <button
+                    class="help"
+                    aria-label="How to read score drivers"
+                    data-tip="Each bar is a contribution relative to the training average for that field. Add all six to the mean log-odds, then apply the logistic function. These are associations, not causal effects."
+                  ></button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <article class="card comparison" id="comparison" hidden>
+          <div class="card-title">
+            <h2><i data-icon="pin"></i>Scenario comparison</h2>
+            <button class="link" id="clear">Clear pin</button>
+          </div>
+          <p id="difference" role="status"></p>
+          <table aria-label="Pinned and current inputs">
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Pinned</th>
+                <th>Current</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </article>
+        <p class="note">
+          <i data-icon="info"></i
+          ><span
+            >Based on historical Portuguese bank campaigns. Results may differ in current markets.
+            <a href="#report">See model limits</a></span
+          >
+        </p>
+      </section>
+      <section id="insights" hidden>
+        <div class="intro">
+          <div>
+            <h1>Campaign insights</h1>
+            <p>Explore observed subscriptions in the historical sample.</p>
+          </div>
+          <label class="select"
+            ><select id="filter" aria-label="Filter by channel">
+              <option value="all">All channels</option>
+              <option value="cellular">Cellular</option>
+              <option value="telephone">Telephone</option></select
+            ><i data-icon="down"></i
+          ></label>
+        </div>
+        <div class="metrics" id="historical" aria-live="polite"></div>
+        <article class="card chart">
+          <div class="card-title">
+            <h2><i data-icon="bars"></i>Subscription rate</h2>
+            <label class="select"
+              ><select id="group" aria-label="Group records by">
+                <option value="month">Month</option>
+                <option value="day_of_week">Weekday</option>
+                <option value="poutcome">Previous outcome</option></select
+              ><i data-icon="down"></i
+            ></label>
+          </div>
+          <table aria-label="Grouped historical subscription rates">
+            <thead>
+              <tr>
+                <th id="group-label"></th>
+                <th>Share subscribed</th>
+                <th>Subscribed</th>
+                <th>Records</th>
+              </tr>
+            </thead>
+            <tbody id="segments"></tbody>
+          </table>
+        </article>
+        <p class="note">
+          <i data-icon="info"></i
+          ><span
+            >Months pool multiple years. Small groups can give unstable rates. Differences may reflect
+            customer selection and market conditions.</span
+          >
+        </p>
+      </section>
+      <section id="report" hidden>
+        <div class="intro">
+          <div>
+            <h1>Model report</h1>
+            <p id="summary"></p>
+          </div>
+          <a class="outline" href="model.json" download><i data-icon="download"></i>Model JSON</a>
+        </div>
+        <div class="metrics" id="performance"></div>
+        <div class="layout report-grid">
+          <article class="card planner">
+            <h2><i data-icon="sliders"></i>Outreach simulator</h2>
+            <p>Include held-out records at or above the chosen probability.</p>
+            <div class="row">
+              <label for="threshold">Probability cutoff</label
+              ><output id="cutoff" for="threshold"></output>
+            </div>
+            <input type="range" min="1" max="100" value="20" id="threshold" />
+            <dl id="returns" aria-live="polite"></dl>
+          </article>
+          <article class="card limitations">
+            <h2><i data-icon="activity"></i>Model limits</h2>
+            <p>
+              On the most recent fifth of the ordered file, a separate model fitted on earlier rows
+              underestimated subscriptions.
+            </p>
+            <div id="drift"></div>
+            <p>
+              Market conditions and campaign mix changed. Validate on recent, consented data and check
+              calibration and fairness before operational use.
+            </p>
+            <p>
+              Final contact records cannot tell us whether making an extra call would cause a
+              subscription.
+            </p>
+          </article>
+        </div>
+        <article class="card report-table">
+          <h2>Model comparison</h2>
+          <p>
+            Mean of four cross-validation folds on training data, grouped by Euribor rate. The
+            highlighted model powers the predictor.
+          </p>
+          <table aria-label="Cross validation metrics">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>ROC AUC</th>
+                <th>Avg. precision</th>
+                <th>Brier</th>
+              </tr>
+            </thead>
+            <tbody id="candidates"></tbody>
+          </table>
+          <p>
+            Boosting ranks records slightly better. Logistic regression gives exact contributions for
+            each input with comparable probability error.
+          </p>
+        </article>
+      </section>
+    </main>
+    <footer class="container">
+      <span><span id="version"></span> · Logistic regression</span>
+      <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing"
+        >UCI Bank Marketing <i data-icon="external"></i
+      ></a>
+    </footer>
+  </body>
+</html>
